@@ -1,0 +1,1 @@
+{"name": "heights", "arch": "fsm", "size": "4x3", "params": 14753, "val": [0.7630326628713621, 0.1328364461660385], "test": [0.8797384676860899, 0.09791824221611023], "kinds": {"brackets": 0.92, "quotes": 0.88, "commas": 0.72, "several sentences": 0.9, "apostrophes": 0.85, "other signs": 0.8, "plain": 0.9}, "best": 2160}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pocket TTF</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3e6,#1a2347);--card:light-dark(#fff,#253160);--ink:light-dark(#2b3a5c,#f1f4ff);--dim:light-dark(#66718c,#aab5db);--hot:light-dark(#d9345f,#ff8fa8);--on:light-dark(#fff,#2a1024);--wave:light-dark(#35b6bd,#6fd8dc);--fill:light-dark(#d5f1f1,#2f5479);--sun:light-dark(#ff9d3c,#ffc27a);--soft:light-dark(#5c70bd,#a6b6f7)}
+@font-face{font-family:"Pocket TTF Letters";src:url(PocketTTF-Letters.woff2);font-weight:300 700;font-stretch:75% 125%;font-display:swap}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 "Pocket TTF Regular","Pocket TTF Light","Pocket TTF Bold",system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:clamp(18px,4vw,44px) 16px 32px}
+h1{margin:0 0 14px;font:700 32px/1 "Pocket TTF Bold","Pocket TTF Regular","Pocket TTF Light",system-ui}
+#text{display:block;width:100%;min-height:92px;resize:none;overflow:hidden;border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:24px 26px;font:400 clamp(22px,3.4vw,30px)/1.35 var(--face,"Pocket TTF Regular"),"Pocket TTF Regular","Pocket TTF Light",system-ui;caret-color:var(--hot);outline:0}
+#text::placeholder{color:var(--dim);opacity:1}#text:focus{box-shadow:0 0 0 3px var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:12px 0 0}
+button,select{font:inherit;color:inherit;background:var(--card);border:0;border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}#text:focus-visible{outline:0}
+#play{min-width:128px;font:700 19px/1 "Pocket TTF Bold","Pocket TTF Regular","Pocket TTF Light",system-ui;color:var(--on);background:linear-gradient(90deg,var(--hot) var(--p,100%),var(--dim) var(--p,100%))}
+#faces{display:flex;background:var(--card);border-radius:99px}#faces button{background:none;padding:0 14px}#faces span{align-self:center;padding:0 16px 0 8px;color:var(--dim);font-size:15px}#faces [aria-pressed=true]{background:var(--ink);color:var(--card)}
+#note{margin:6px 0 0;min-height:22px;color:var(--dim)}
+section{background:var(--card);border-radius:26px;padding:16px 26px 18px;margin-top:12px}
+h2{margin:0;font:400 15px/1.3 inherit;font-family:inherit;font-size:15px;font-weight:400;color:var(--dim)}
+canvas{display:block;width:100%;cursor:pointer}
+.kyu{background:light-dark(#fff,#121212)}
+.loud{min-height:140px;margin:0 -26px}@media(max-width:560px){.loud{margin:0 -18px}}
+#key{display:flex;flex-wrap:wrap;gap:2px 16px;margin:14px 0 0;font-size:14px;color:var(--dim)}#key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--c);margin-right:6px}
+details{margin-top:18px;font-size:15px}summary{cursor:pointer;min-height:32px}details p{max-width:65ch;margin:4px 0}a{color:inherit}
+@media(max-width:560px){#text,section{padding-left:18px;padding-right:18px}}
+/* inside the blog post (index.html?post): one picture at a time, in the site's colours */
+#look{display:none}
+.post{--bg:transparent;--card:light-dark(#f6f2f3,#242429);--ink:light-dark(#262428,#f4f2f3);--dim:light-dark(#625e65,#b5b1b6);--hot:light-dark(#a92c60,#f3a6c0);--on:light-dark(#fff,#17171b)}
+.post{--line:light-dark(#e2dcdf,#39383e)}.post body{background:none;font:400 15px/1.4 Figtree,system-ui,sans-serif}
+.post :is(button,select,#play){font:500 15px/1 Figtree,system-ui,sans-serif!important;min-height:42px;border-radius:8px;padding:0 14px}.post :is(#again,select,#faces){background:none;border:1px solid var(--line)}.post #faces{border-radius:8px;overflow:hidden}.post #faces button{border-radius:0;min-height:40px}
+.post #play{font-weight:600!important;min-width:104px;color:var(--hot);border:1px solid color-mix(in srgb,var(--hot) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 16%,transparent) var(--p,100%),transparent var(--p,100%))}
+.post :is(#text,section){border-radius:10px;border:1px solid var(--line)}.post #text:focus{box-shadow:0 0 0 1px var(--hot)}.post #key{font-size:14px}
+.post main{max-width:none;padding:4px 4px 8px}.post :is(h1,h2,details){display:none}.post #look{display:block}.post section{padding-top:22px}.post .kyu{background:var(--card)}
+.post[data-look=wave] section:not(:has(#wave)),.post[data-look=sized] section:not(:has(#sized)),.post[data-look=bars] section:not(:has(#bars)){display:none}
+</style></head><body><main>
+<h1>Pocket TTF</h1>
+<textarea id="text" rows="1" maxlength="800" spellcheck="false" autocomplete="off" placeholder="Type something…" aria-label="Type something for the font to say"></textarea>
+<div class="row"><button id="play" disabled>Waking up</button><button id="again" title="A slightly different reading of the same text">New take</button><div id="faces" role="group" aria-label="Model size, in parameters"></div><select id="voices" aria-label="Voice"></select><select id="look" aria-label="Picture"><option value="sized">Tall letters</option><option value="wave">Ocean</option><option value="bars">Vowels</option></select></div>
+<p id="note" role="status"></p>
+<section><h2>Ocean: the waves rise when the voice gets louder</h2><canvas id="wave" aria-hidden="true"></canvas></section>
+<section class="kyu"><h2>Tall letters: louder words get taller, slower words get wider</h2><div class="loud"><canvas id="sized" aria-hidden="true"></canvas></div></section>
+<section><h2>Vowels: the colour shows which vowel is said</h2><canvas id="bars" aria-hidden="true"></canvas><p id="key" aria-label="Which vowel has which colour"></p></section>
+<details><summary>How it works</summary><p>The font file holds its letters and a whole neural network, <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai. This page opens the file and runs it here, on your device. Nothing you type is sent anywhere. It comes in three sizes: 1.9, 6.9 and 18.2 million parameters.</p><p>The sound and the pictures come from the output of the model, with no effect added. For the width of the letters, we compare the time the model spent on each word with what this voice usually needs for a word of that length. It finds the edges of a word right about 86% of the time, so a word can sometimes borrow time from its neighbour. It only makes a sound when you press Say it or click a word below the box.</p><p>The bar colours are vowels. The model writes 32 numbers for each 80 milliseconds of speech, and a tiny reader, trained on 360 spoken sentences, turns them into one of nine vowels. Grey means consonants, or a vowel too quick to read.</p><p>There is also a silent font you can install, whose letters grow without any page: <a href="https://huggingface.co/ameroyer/pocket-ttf">see Pocket TTF Tall</a>.</p><p>Model CC BY 4.0. Voices: VCTK, CC BY 4.0. Letters: Fredoka, SIL OFL.</p></details>
+</main>
+<script src="letters.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),tx=$('text'),play=$('play'),note=$('note'),N=24;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const keep=(k,v)=>{try{if(v===undefined)return localStorage['pocketttf.'+k];localStorage['pocketttf.'+k]=v}catch{}};
+const FACES=[['Light','1.9M',2.5],['Regular','6.9M',7.9],['Bold','18.2M',21]];   // font file, parameters (what the buttons say), MB
+const root=document.documentElement,post=new URLSearchParams(location.search).has('post');
+let look=post?keep('look')||'sized':'';if(post&&!['wave','sized','bars'].includes(look))look='sized';
+let face=keep('face')||'Light',voice=keep('voice')||'anna',seed=+keep('seed')||1,ready={},id=0,clock=0,show=[];
+if(!FACES.some(f=>f[0]===face))face='Light';
+// ---------- the voice
+const wk=new Worker('voice.js');let frames=[],words=[],done=true,from=0,auto=false,said='';
+wk.onmessage=({data:m})=>{
+ if(m.type==='ready'){ready[m.name]=m;if(m.name===face){play.disabled=false;play.style.removeProperty('--p');label();if(!$('voices').children.length)voices(m.voices);ask(false)}return}
+ if(m.type==='error'){done=true;note.textContent='The voice tripped: '+m.message;label();return}
+ if(m.id!==id)return;
+ if(m.type==='frame'){frames[m.i]={pcm:m.pcm,w:m.w,env:m.env,col:m.col};if(m.i===0)words.forEach(w=>{w.s=w.e=-1;w.a=w.b=undefined;w.loud=0});const w=words[m.w];
+  if(w&&w.s<0)for(let j=m.w-1;j>=0&&words[j].s<0;j--)if(/[\p{L}\p{N}]/u.test(words[j].t)){words[j].s=words[j].e=m.i;words[j].loud=.07}   // too quick for a slice of its own
+  if(w){if(w.s<0)w.s=m.i;w.e=m.i+1;for(let k=0;k<8;k++)w.loud=Math.max(w.loud,m.env[8+k])}
+  frames.length=m.i+1;feed();kick()}
+ if(m.type==='cut'){for(const[i,a,b]of m.words){const w=words[i];if(!w)continue;w.a=a;w.b=b;while(w.b-w.a>5&&!(slot(w.a)>.15))w.a++;w.s=w.a>>3;w.e=Math.ceil(w.b/8)}return}
+ if(m.type==='done'){done=true;frames.length=m.n;heard=said.length;for(const w of words){const g=shape(w);if(g){w.goal=g;w.hue=hues(w)}}   // kept, so the next keystroke cannot wipe it before it is drawn
+  feed();label();kick();cleaning=false;if(late)fresh();else if(m.quick)tidy=setTimeout(()=>{if(!on&&!auto){ask(false);cleaning=true}},450)}
+};
+async function wake(name){if(ready[name]||wake[name])return;wake[name]=1;
+ try{const r=await fetch(`../fonts/Pocket TTF - ${{Light:'small',Regular:'medium',Bold:'large'}[name]}/PocketTTF-${name}.ttf`);if(!r.ok)throw Error('download failed');const all=FACES.find(f=>f[0]===name)[2]*1e6,rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(name===face&&!ready[name]){const p=Math.min(99,Math.round(n/all*100));play.style.setProperty('--p',p+'%');play.textContent=`Waking up ${p}%`}}
+  const buf=await new Blob(parts).arrayBuffer();
+  const ff=new FontFace('Pocket TTF '+name,buf);await ff.load();document.fonts.add(ff);kick();
+  wk.postMessage({type:'font',name,buf},[buf])}
+ catch(e){wake[name]=0;note.textContent=`The ${FACES.find(f=>f[0]===name)[1]} model did not load. Pick it again to retry.`;play.textContent='Not loaded'}}
+const split=t=>(t.match(/\S+/g)||[]).map(t=>({t}));
+function ask(speak,start,quick=false){late=false;clearTimeout(tidy);cleaning=false;const nw=split(tx.value);id++;done=false;hush();
+ let same=0;while(same<nw.length&&same<words.length&&nw[same].t===words[same].t)same++;
+ from=start??Math.min(same,Math.max(0,nw.length-1));auto=speak&&nw.length>0;
+ words=nw.map((w,i)=>({...w,s:-1,e:-1,loud:0,had:i<same&&(words[i].s>=0||words[i].had),n:show[i]?.n,nz:show[i]?.nz,goal:show[i]?.goal,hue:show[i]?.hue,v:(i<same&&words[i].v)||show[i]?.v||new Float32Array(N),x:(i<same&&words[i].x)||show[i]?.x||new Float32Array(3*N).fill(186)}));type();
+ if(!nw.length){frames=[];done=true;hush();wk.postMessage({type:'hush',id});label();return}
+ if(!ready[face]){done=true;return}
+ frames=[];said=tx.value;wk.postMessage({type:'say',id,font:face,voice,seed,quick,words:nw});label()}
+
+// ---------- playback: 80 ms pieces queued on the audio clock, while later ones are still being made
+let ac,out,on=null;
+function hush(){if(!on)return;const o=on;on=null;o.g.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>o.g.disconnect(),200);label()}
+function start(i){clearTimeout(tidy);ac??=new AudioContext({sampleRate:24000});ac.resume();hush();const g=ac.createGain();g.connect(ac.destination);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+.06);kick();on={g,i,t0:ac.currentTime+.06,i0:i,id};feed();label()}
+function feed(){
+ if(auto&&frames.length){let f=from;if(on){const p=words[frames[Math.min(frames.length-1,Math.floor(head()))]?.w]?frames[Math.min(frames.length-1,Math.floor(head()))].w+1:from;f=Math.min(from,p)}
+  const w=words[f];if(w&&w.s>=0&&(frames.length>=w.s+4||done)){auto=false;start(Math.max(0,w.s-(f?1:0)))}else if(done){auto=false;if(frames.length)start(0)}}
+ if(!on||on.id!==id)return;
+ while(on.i<frames.length){const f=frames[on.i];if(!f)break;const b=ac.createBuffer(1,1920,24000);b.copyToChannel(f.pcm,0);let at=on.t0+(on.i-on.i0)*.08;
+  if(at<ac.currentTime){on.t0+=ac.currentTime+.05-at;at=ac.currentTime+.05}   // the model fell behind: wait for it
+  const s=ac.createBufferSource();s.buffer=b;s.connect(on.g);s.start(at);on.i++}}
+const head=()=>on?Math.max(on.i0,on.i0+(ac.currentTime-on.t0)/.08):-1;   // playhead, in 80 ms frames
+
+let late=false,heard=0,tidy=0,cleaning=false;
+function fresh(){if(!done&&!cleaning&&ready[face]&&words.length&&tx.value.trim()){late=true;return}late=false;if(split(tx.value).map(w=>w.t).join(' ')!==words.map(w=>w.t).join(' '))ask(false,undefined,true)}
+function label(){if(!ready[face])return;play.textContent=on||auto?'Stop':'Say it'}
+play.onclick=()=>{if(on||auto){auto=false;hush();label();return}
+ if(!tx.value.trim()){tx.focus();note.textContent='Write something first.';return}
+ ac??=new AudioContext({sampleRate:24000});ac.resume();
+ if(said!==tx.value||!frames.length)ask(true,0);else start(0)};
+$('again').onclick=()=>{if(!tx.value.trim()||!ready[face])return;seed=seed%9999+1;keep('seed',seed);ask(false)};
+tx.oninput=()=>{grow();type();keep('text',tx.value);note.textContent='';auto=false;hush();
+ fresh()};
+tx.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();play.click()}};
+const press=(box,v)=>[...$(box).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+function pick(name){face=name;keep('face',name);press('faces',name);document.body.style.setProperty('--face',`"Pocket TTF ${name}"`);if(ready[name]){play.disabled=false;ask(false)}else{hush();play.disabled=true;play.textContent='Waking up';wake(name)}}
+$('faces').replaceChildren(...FACES.map(([n,p,mb])=>{const b=document.createElement('button');b.dataset.v=n;b.textContent=p;b.setAttribute('aria-label',`${p.slice(0,-1)} million parameters`);b.title=`${p.slice(0,-1)} million parameters, ${mb} MB`;b.style.fontFamily=`"Pocket TTF ${n}","Pocket TTF Regular","Pocket TTF Light","Pocket TTF Bold",system-ui`;b.style.fontWeight=n==='Bold'?700:400;b.onclick=()=>pick(n);return b}),Object.assign(document.createElement('span'),{textContent:'parameters',ariaHidden:'true'}));
+function voices(v){if(!v.includes(voice))voice=v[0];$('voices').replaceChildren(...v.map(n=>new Option(n[0].toUpperCase()+n.slice(1),n,false,n===voice)))}
+$('voices').onchange=e=>{voice=e.target.value;keep('voice',voice);ask(false)};
+
+// ---------- the pictures. Every word carries N loudness values, taken from the sound itself
+const grow=()=>{tx.style.height='0';tx.style.height=tx.scrollHeight+'px'};
+// words appear the moment they are typed, flat and grey until their sound exists
+function type(){const nw=split(tx.value);show=nw.map((w,i)=>words[i]?.t===w.t?words[i]:{t:w.t,s:-1,e:-1,wait:true,n:show[i]?.n,nz:show[i]?.nz,goal:show[i]?.goal,hue:show[i]?.hue,v:show[i]?.v||new Float32Array(N),x:show[i]?.x||new Float32Array(3*N).fill(186)});kick()}
+const level=x=>clamp((20*Math.log10(x+1e-6)+42)/30);
+const slot=i=>{const f=frames[i>>3];return f?level(f.env[8+(i&7)]):undefined};   // loudness of one 10 ms step
+const span=w=>w.b===undefined?[w.s*8,w.e*8]:[w.a,w.b];
+function shape(w){if(w.s<0)return null;const a=[],[p0,p1]=span(w);for(let i=p0;i<p1;i++){const v=slot(i);if(v===undefined)return null;a.push(v)}
+ if(!a.length){w.n=1;return new Float32Array(N).fill(.35)}while(a.length>4&&a[a.length-1]<.2)a.pop();w.n=a.length;
+ return Float32Array.from({length:N},(_,i)=>{const p=i/N*a.length,q=Math.max(p+1,(i+1)/N*a.length);let s=0,n=0;for(let j=p|0;j<q&&j<a.length;j++){s+=a[j];n++}return s/n})}
+function hues(w){const o=new Float32Array(3*N).fill(186);if(w.s<0)return o;const[p0]=span(w),n=frames.length-1;for(let i=0;i<N;i++){const p=clamp((p0+(i+.5)/N*(w.n||8))/8-.5,0,n),a=frames[p|0]?.col,b=frames[Math.min(n,(p|0)+1)]?.col,t=clamp((p%1-.3)/.4);if(a&&b)for(let k=0;k<3;k++)o[3*i+k]=mix(a[k],b[k],t)}return o}
+let run=0,quiet=0,last=0,seen=true;
+function kick(){quiet=0;if(!run){last=performance.now();run=requestAnimationFrame(tick)}}
+function tick(now){run=0;const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
+ if(on&&done&&head()>=frames.length+1){const o=on;on=null;o.g.disconnect();label()}
+ let move=0;const k=calm.matches?1:1-Math.exp(-dt*16);const making=done?null:words[frames[frames.length-1]?.w];for(const w of show){const live=(done||!w.goal)&&w!==making&&shape(w),t=live||w.goal;if(!t)continue;for(let i=0;i<N;i++){const d=t[i]-w.v[i];w.v[i]+=d*k;move=Math.max(move,Math.abs(d))}w.nz=mix(w.nz??0,w.n||0,k);move=Math.max(move,Math.abs(w.nz-(w.n||0))*.01);const h=live?hues(w):w.hue;for(let i=0;i<3*N;i++)w.x[i]+=(h[i]-w.x[i])*k}
+ const hd=on?Math.min(head(),frames.length-.01):-1,now8=hd*8;let ci=-1;if(hd>=0){ci=frames[hd|0]?.w??-1;let lo=-1,end=0;for(let i=0;i<words.length;i++)if(words[i].b!==undefined){if(lo<0||now8>=words[i].a)lo=i;end=words[i].b}if(lo>=0&&(now8<end||ci<lo))ci=lo}const cw=words[ci],at=cw&&cw.s>=0?clamp((now8-span(cw)[0])/(cw.n||1)):0;
+ if(quiet<20&&(!look||look==='bars'))bars(ci,at);
+ quiet=on||auto||!done||move>.004?0:quiet+1;
+ if((clock-drawn>.03||quiet<2)&&(seen||quiet<20)){drawn=clock;if((!look||look==='wave')&&(view.has('wave')||quiet<20))flow(ci,at);if((!look||look==='sized')&&(view.has('sized')||quiet<20))sized(ci,at)}
+ if(quiet<20||seen&&!calm.matches)run=requestAnimationFrame(tick)}
+let drawn=0;const view=new Set,io=new IntersectionObserver(es=>{for(const e of es)view[e.isIntersecting?'add':'delete'](e.target.id);seen=view.size>0;if(seen&&!run){last=performance.now();run=requestAnimationFrame(tick)}});io.observe($('wave'));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);let ink={};
+function paint(){for(const n of['ink','dim','hot','soft']){probe.style.color=`var(--${n})`;ink[n]=getComputedStyle(probe).color}kick()}
+const fam=s=>post?`500 ${s*.86}px Figtree,system-ui,sans-serif`:`${face==='Bold'?700:400} ${s}px "Pocket TTF ${face}","Pocket TTF Regular",system-ui`;
+// lay words out in lines; each line is one strip of picture with the words under it
+function lines(cv,size,gap,lh,wideness,pad=0,least=1.5){const c=cv.getContext('2d'),W=cv.clientWidth-2*pad,D=Math.min(2,devicePixelRatio||1);c.font=fam(size);let x=0,l=0;const out=show.map((w,i)=>{const tw=c.measureText(w.t).width,z=Math.min(W,Math.max(tw,size*least,(w.nz||0)*wideness));if(x&&x+z>W){x=0;l++}const r={w,i,x:x+pad,l,z,tw};x+=z+gap;return r}),H=(l+1)*lh,F=W+2*pad;
+ if(cv.width!==Math.round(F*D)||cv.height!==Math.round(H*D)){cv.width=Math.round(F*D);cv.height=Math.round(H*D);cv.style.height=H+'px'}c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,F,H);c.font=fam(size);c.textAlign='center';cv.map=out;cv.lh=lh;return[c,out,l+1,F]}
+// ---------- flow: layers of water above the words that rise with the loudness, foam on the loud crests, never quite still
+const SEA=[[150,232,226],[92,205,222],[56,168,220],[44,126,206],[42,88,178]];
+let tide=0,front=0,flowAt=0,flowOn=null;   // while it speaks, the water starts flat and swells up behind the voice
+function flow(ci,wat){const LH=122,cv=$('wave'),[c,L,n,W]=lines(cv,22,16,LH,1),t=calm.matches?0:clock,box=cv.getBoundingClientRect(),fd=clamp(clock-flowAt,0,.034),pos=ci+wat,st=4,m=Math.ceil(W/st)+1;
+ flowAt=clock;if(ci>=0){front=tide<.02||on!==flowOn?pos:mix(front,pos,1-Math.exp(-fd*12));flowOn=on}tide=calm.matches?0:mix(tide,ci>=0?1:0,1-Math.exp(-fd*(ci>=0?9:3.5)));
+ const swell=u=>{const d=front-u,k=clamp(d/.7+.35);return mix(1,k*k*(3-2*k)*(1+.22*Math.exp(-(d-.5)*(d-.5)/.4)),tide)};
+ for(let l=0;l<n;l++){const y0=l*LH,base=y0+80;if(!calm.matches&&quiet>2&&(box.top+y0>innerHeight||box.top+y0+LH<0))continue;
+  const ws=L.filter(q=>q.l===l),raw=new Float32Array(m),e=new Float32Array(m);
+  for(const q of ws)for(let i=Math.max(0,Math.ceil(q.x/st));i*st<q.x+q.z&&i<m;i++)raw[i]=Math.pow(q.w.v[clamp((i*st-q.x)/q.z*N|0,0,N-1)],1.6)*swell(q.i+(i*st-q.x)/q.z);
+  for(let i=0;i<m;i++){let u=0,g=0;for(let k=-9;k<=9;k++){const z=Math.exp(-k*k/22);u+=(raw[i+k]||0)*z;g+=z}e[i]=u/g}
+  const at=x=>{const p=clamp(x/st,0,m-1.001),i=p|0;return mix(e[i],e[i+1],p-i)};
+  const Y=(x,k)=>{const v=at(x+k*7*Math.sin(t*.45+k*1.3));return base-13+k*4-v*60*(1-k*.2)-(1.6+v*3)*Math.sin(x*(.016+k*.002)-t*(.75-k*.07)+k*1.4)};
+  c.save();c.beginPath();c.rect(0,y0,W,LH);c.clip();
+  for(let k=0;k<5;k++){const g=c.createLinearGradient(0,base-62*(1-k*.2),0,base+12),r=SEA[k].join(),d=SEA[Math.min(4,k+1)].join();g.addColorStop(0,`rgba(${r},.8)`);g.addColorStop(.72,`rgba(${d},.62)`);g.addColorStop(1,`rgba(${d},0)`);
+   c.beginPath();c.moveTo(0,base+12);for(let i=0;i<m;i++)c.lineTo(i*st,Y(i*st,k));c.lineTo(W,base+12);c.fillStyle=g;c.fill();
+   if(k){c.beginPath();for(let i=0;i<m;i++)c.lineTo(i*st,Y(i*st,k));c.strokeStyle=`rgba(255,255,255,${.5-k*.08})`;c.lineWidth=1.2;c.stroke()}}
+  // foam: a white lip that thickens with loudness, and bubbles sliding just under it
+  const lip=i=>{const v=at(i*st);return .8+7*v*(.75+.25*Math.sin(i*.31-t*.9))};
+  c.beginPath();for(let i=0;i<m;i++)c.lineTo(i*st,Y(i*st,0)+1.6);for(let i=m-1;i>=0;i--)c.lineTo(i*st,Y(i*st,0)+1.6+lip(i));c.closePath();c.fillStyle='rgba(255,255,255,.92)';c.fill();
+  for(let j=0;j*9<W;j++){const f=(j*.618034)%1,x=(j*9+t*(2+f*3))%W,v=at(x);if(v<.16)continue;const z=(f*7.3+t*.05)%1,r=(.7+2*f)*clamp(v*1.6)*Math.sin(Math.PI*z);if(r<.2)continue;c.globalAlpha=.85*(1-z*.6);c.beginPath();c.arc(x,Y(x,0)+6+7*v+z*20*v,r,0,7);c.fill()}
+  c.globalAlpha=1;c.beginPath();for(let i=0;i<m;i++)c.lineTo(i*st,Y(i*st,0));c.strokeStyle=`rgb(${SEA[2]})`;c.lineWidth=1.8;c.lineJoin='round';c.stroke();
+  const e2=c.createLinearGradient(0,0,W,0);for(const[o,z]of[[0,0],[.035,1],[.965,1],[1,0]])e2.addColorStop(o,`rgba(0,0,0,${z})`);c.globalCompositeOperation='destination-in';c.fillStyle=e2;c.fillRect(0,y0,W,LH);c.restore();
+  for(const q of ws){c.fillStyle=q.i===ci?ink.hot:q.w.s<0&&!q.w.had?ink.dim:ink.ink;c.fillText(q.w.t,q.x+q.z/2,base+33)}}}
+// ---------- loudness lettering: the drawing lives in letters.js
+const HUSH=new Float32Array(N),tall=$('sized'),drawTall=makeTall(tall);io.observe(tall);
+tall.onclick=e=>{let b=-1,bd=1e9;drawTall.S.forEach((w,i)=>{const d=e.offsetY>w.y+26?1e9:w.y-e.offsetY;if(e.offsetX>w.x-6&&e.offsetX<w.x+w.hw+6&&d<bd){b=i;bd=d}});if(b>=0)from_(b)};
+// width: the time the model really spent on a word, against how long this voice usually takes for a word of that length.
+// [start, per letter] in ms, measured on plain sentences for each model and voice. Same formula for every word, whatever its signs or capitals
+const PACE={'Light anna':[50,40],'Regular anna':[65,46],'Bold anna':[40,45],'Light george':[45,33],'Regular george':[30,37],'Bold george':[70,25]};
+const wide=w=>{const n=(w.t.match(/[\p{L}\p{N}]/gu)||[]).length,p=PACE[face+' '+voice];return n&&p&&w.goal&&w.n>1?widthOf(clamp(w.n*10/(p[0]+p[1]*n),.82,2)):0},widthOf=r=>(r-1)/(r>1?.36:.18);   // twice the time per letter, twice as wide. The font's wide shape is 1.36 times the normal one, its narrow shape .82 times;
+function sized(ci,at){drawTall(show.map(w=>({t:w.t,loud:w.goal||HUSH,wide:wide(w)})),ci,at,clock+.001)}
+// ---------- bars: height is loudness, colour is which sound it is, read from the latents
+const VOWELS=[['cat',255,102,92],['hot',255,150,54],['cup',247,200,52],['go',128,206,82],['moon',36,186,150],['big',92,198,240],['see',52,132,240],['day',146,114,246],['bed',246,112,186]];
+$('key').replaceChildren(...VOWELS.map(([w,...c])=>{const e=document.createElement('span');e.textContent=w;e.style.setProperty('--c',`rgb(${c})`);return e}));
+function bars(ci,at){const LH=126,[c,L,n,W]=lines($('bars'),17,12,LH,1.25);
+ if(!L.length){for(let x=3,i=0;x<W;x+=9,i++){c.fillStyle=`rgb(${VOWELS[Math.min(8,x/W*9|0)].slice(1)})`;c.globalAlpha=.55;c.beginPath();c.roundRect(x-2.5,50,5,5,2.5);c.fill()}c.globalAlpha=1}
+ for(const q of L){const mid=q.l*LH+52,v=q.w.v,k=Math.max(3,Math.round(q.z/8)),A=i=>v[clamp(i/k*N|0,0,N-1)],T=i=>{const j=clamp(i/k*N|0,0,N-1);return q.w.s<0&&!q.w.had?ink.dim:`rgb(${q.w.x[3*j]|0},${q.w.x[3*j+1]|0},${q.w.x[3*j+2]|0})`},H=i=>3+42*Math.pow(A(i),1.7);
+  // a soft ribbon of the same colours behind the bars
+  const g=c.createLinearGradient(q.x,0,q.x+q.z,0);for(let i=0;i<=8;i++)g.addColorStop(i/8,T(i/8*k));const U=[],later=ci>=0&&q.i>ci?.35:1;for(let i=0;i<=k;i++)U.push([q.x+i*q.z/k,i&&i<k?(H(i-1)+H(i))/2+5:2]);
+  c.globalAlpha=.24*later;c.fillStyle=g;c.beginPath();c.moveTo(q.x,mid);for(let i=1;i<=k;i++)c.quadraticCurveTo(U[i-1][0],mid-U[i-1][1],(U[i-1][0]+U[i][0])/2,mid-(U[i-1][1]+U[i][1])/2);c.lineTo(q.x+q.z,mid);for(let i=k;i>0;i--)c.quadraticCurveTo(U[i][0],mid+U[i][1],(U[i-1][0]+U[i][0])/2,mid+(U[i-1][1]+U[i][1])/2);c.closePath();c.fill();
+  for(let i=0;i<k;i++){const h=H(i);c.globalAlpha=ci<0||q.i<ci||q.i===ci&&i/k<=at?1:.35;c.fillStyle=T(i+.5);c.beginPath();c.roundRect(q.x+(i+.5)*q.z/k-2.5,mid-h,5,2*h,2.5);c.fill()}
+  c.globalAlpha=1;c.fillStyle=q.i===ci?ink.hot:ink.dim;c.fillText(q.w.t,q.x+q.z/2,q.l*LH+116)}}
+const from_=i=>{const w=show[i];if(w&&w.s>=0&&frames.length)start(Math.min(frames.length-1,w.s))};
+for(const n of['wave','bars'])$(n).onclick=e=>{const m=$(n).map?.find(q=>q.l===(e.offsetY/$(n).lh|0)&&e.offsetX>=q.x-6&&e.offsetX<=q.x+q.z+6);if(m)from_(m.i)};
+let ww=0;const ro=new ResizeObserver(()=>{if(innerWidth!==ww){ww=innerWidth;grow();kick()}});ro.observe(document.body);
+const mo=new MutationObserver(paint);mo.observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+tx.value=keep('text')||'Pocket TTF is a tiny font that talks reeeaaaaaal fast';press('faces',face);document.body.style.setProperty('--face',`"Pocket TTF ${face}"`);grow();type();paint();document.fonts.load('400 20px "Pocket TTF Letters"').then(kick);
+document.fonts.addEventListener?.('loadingdone',()=>{grow();kick()});
+if(post){root.classList.add('post');{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap';document.head.append(l)}root.dataset.look=$('look').value=look;$('look').onchange=e=>{look=root.dataset.look=e.target.value;keep('look',look);kick()};
+ // same site: follow its light/dark switch, and tell it how tall we are
+ try{const up=parent.document.documentElement,sync=()=>root.dataset.theme=up.classList.contains('light')?'light':'dark';if(up!==root){sync();new MutationObserver(sync).observe(up,{attributeFilter:['class']})}}catch{}
+ new ResizeObserver(()=>{if(parent!==self)parent.postMessage({pocketttf:Math.ceil(document.querySelector('main').offsetHeight)},location.origin)}).observe(document.querySelector('main'))}
+wake(face);if(!post&&matchMedia('(min-width:761px)').matches)tx.focus();
+self.pocket={get heard(){return heard},get frames(){return frames},get words(){return words},get show(){return show},get on(){return on},get done(){return done},head};
+}
+</script></body></html>
